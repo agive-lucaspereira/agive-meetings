@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-function base64url(input) {
+function base64Url(input) {
     return Buffer.from(input)
         .toString('base64')
         .replace(/=/g, '')
@@ -8,37 +8,51 @@ function base64url(input) {
         .replace(/\//g, '_');
 }
 
-function createJwt({ appId, secret, room, user, expiresInMinutes }) {
+function createJwt({ appId, issuer, audience, secret, room, user, expiresInMinutes }) {
     const now = Math.floor(Date.now() / 1000);
-    const header = { alg: 'HS256', typ: 'JWT' };
+    const exp = now + (Number(expiresInMinutes || 120) * 60);
+
+    const header = {
+        alg: 'HS256',
+        typ: 'JWT',
+    };
+
     const payload = {
-        aud: appId,
-        iss: appId,
+        aud: audience || appId,
+        iss: issuer || appId,
         sub: '*',
         room,
-        exp: now + (expiresInMinutes * 60),
         nbf: now - 10,
+        iat: now,
+        exp,
         context: {
             user: {
                 id: user.id,
                 name: user.name,
-                email: user.email,
-                avatar: user.avatar,
-                moderator: Boolean(user.moderator),
+                email: user.email || '',
+                avatar: user.avatar || '',
+                moderator: !!user.moderator,
             },
             features: {
                 livestreaming: false,
                 recording: false,
                 transcription: false,
                 'outbound-call': false,
-            }
-        }
+            },
+        },
     };
 
-    const unsigned = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(payload))}`;
-    const signature = crypto.createHmac('sha256', secret).update(unsigned).digest('base64')
-        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-    return `${unsigned}.${signature}`;
+    const encodedHeader = base64Url(JSON.stringify(header));
+    const encodedPayload = base64Url(JSON.stringify(payload));
+    const signature = crypto
+        .createHmac('sha256', secret)
+        .update(`${encodedHeader}.${encodedPayload}`)
+        .digest('base64')
+        .replace(/=/g, '')
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_');
+
+    return `${encodedHeader}.${encodedPayload}.${signature}`;
 }
 
 module.exports = { createJwt };

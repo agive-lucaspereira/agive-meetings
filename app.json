@@ -1,6 +1,6 @@
 {
   "id": "f4f7d857-2a6a-4b7a-8e1d-2a1d4a1b0a10",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "requiredApiVersion": "1.63.0",
   "iconFile": "icon.png",
   "author": {
@@ -11,6 +11,6 @@
   "name": "Agive Meetings",
   "nameSlug": "agive-meetings",
   "classFile": "src/AgiveMeetingsApp.js",
-  "description": "Cria reuniões Jitsi com links JWT diretamente do Rocket.Chat.",
+  "description": "Cria reuniões Jitsi com configurações, slash commands e links JWT diretamente do Rocket.Chat.",
   "implements": []
 }
